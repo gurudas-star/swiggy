@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Customers</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #eeeeee;
+  }
+
+  /* ---------- TOP BAR ---------- */
+  .topbar {
+    background: #1c2340;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 14px 24px;
+    gap: 24px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .logo img { width: 28px; height: 28px; object-fit: contain; }
+  .search-box {
+    background: #e9e9e9;
+    color: #333;
+    border-radius: 4px;
+    padding: 10px 16px;
+    width: 320px;
+    font-size: 15px;
+  }
+  .topbar-spacer { flex: 1; }
+  .user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .user-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    color: #1c2340;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ---------- NAV ---------- */
+  .navbar {
+    background: #1c2340;
+    display: flex;
+    padding: 0 24px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    overflow-x: auto;
+  }
+  .navbar a {
+    color: #c7c9d9;
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    padding: 14px 18px;
+    white-space: nowrap;
+  }
+  .navbar a.active {
+    color: #fff;
+    font-weight: 600;
+    border-bottom: 3px solid #fff;
+  }
+
+  /* ---------- CONTENT ---------- */
+  .content {
+    padding: 20px 24px 60px;
+  }
+
+  .profile-card {
+    background: #fff;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding: 22px 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #d9d9d9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 16px;
+    flex-shrink: 0;
+  }
+  .profile-info { display: flex; flex-direction: column; gap: 8px; }
+  .profile-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #222;
+  }
+  .badges { display: flex; gap: 8px; }
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #fff;
+    padding: 3px 12px;
+    border-radius: 3px;
+  }
+  .badge.verified { background: #3cae4e; }
+  .badge.super { background: #f5821f; }
+  .badge.active { background: #2e79c7; }
+
+  .divider {
+    width: 1px;
+    align-self: stretch;
+    background: #e2e2e2;
+    margin: 0 40px;
+  }
+
+  .phone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #3d7fd9;
+    font-size: 15px;
+  }
+
+  /* ---------- OVERVIEW SECTION ---------- */
+  .overview-section {
+    position: relative;
+    background: #f4f4f4;
+    border-radius: 4px;
+    padding: 40px 24px 60px 24px;
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .overview-tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: #8e2eb0;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 10px 22px 10px 16px;
+    clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
+  }
+
+  .user-panel {
+    background: #fff;
+    min-width: 280px;
+    padding: 60px 30px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .field-label {
+    font-size: 12px;
+    color: #999;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .field-value {
+    font-size: 17px;
+    font-weight: 700;
+    color: #222;
+  }
+
+  .hex-row {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-evenly;
+    padding-top: 10px;
+  }
+
+  .hex {
+    position: relative;
+    width: 260px;
+    height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hex svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hex-inner {
+    position: relative;
+    width: 70%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 10px;
+  }
+  .hex-label {
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    color: #7a7a7a;
+    margin-bottom: 10px;
+  }
+  .hex-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #2b2b2b;
+    line-height: 1.15;
+  }
+  .hex-value.large { font-size: 34px; }
+
+  /* ---------- EDITABLE FIELDS ---------- */
+  /* No pencil icon — click directly on the value to edit it */
+  .editable {
+    cursor: pointer;
+    border-bottom: 1px dashed transparent;
+  }
+  .editable:hover {
+    border-bottom: 1px dashed #999;
+  }
+
+  .edit-input {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+    border: 1px solid #3d7fd9;
+    border-radius: 4px;
+    padding: 3px 8px;
+    outline: none;
+  }
+  .edit-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 6px;
+  }
+  .edit-btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .edit-btn.save { background: #3cae4e; color: #fff; }
+  .edit-btn.cancel { background: #d9d9d9; color: #444; }
+  .edit-btn svg { width: 12px; height: 12px; display: block; }
+
+  .saved-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #222;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 999;
+  }
+  .saved-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="logo">
+      <img src="swiggy-com-logo.png" alt="Swiggy">
+      CUSTOMERS
+    </div>
+    <div class="search-box editable" data-field="mobile" data-type="text" data-value="7087034407">
+      <span class="field-display">7087034407</span>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="user">
+      <span class="editable" data-field="admin" data-type="text" data-value="Ranajit Rout">
+        <span class="field-display">Ranajit Rout</span>
+      </span>
+      <div class="user-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav Bar -->
+  <div class="navbar">
+    <a href="#" class="active">OVERVIEW</a>
+    <a href="#">ORDERS</a>
+    <a href="#">IGCC GRATIFICATIONS</a>
+    <a href="#">REFUNDS</a>
+    <a href="#">COUPONS</a>
+    <a href="#">ADDRESSES</a>
+    <a href="#">REFERRALS</a>
+    <a href="#">SWIGGY SUPER/ONE</a>
+    <a href="#">DAILY SUBSCRIPTIONS</a>
+    <a href="#">ACCOUNT UPDATES</a>
+  </div>
+
+  <div class="content">
+
+    <!-- Profile Card -->
+    <div class="profile-card">
+      <div class="avatar">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.5c-3.3 0-9.8 1.6-9.8 4.9v2.4h19.6v-2.4c0-3.3-6.5-4.9-9.8-4.9z"/></svg>
+      </div>
+      <div class="profile-info">
+        <div class="profile-name">
+          <span class="editable" data-field="name" data-type="text" data-value="Saurabh bhogal">
+            <span class="field-display">Saurabh bhogal</span>
+          </span>
+        </div>
+        <div class="badges">
+          <span class="badge verified">VERIFIED</span>
+          <span class="badge super">SUPER</span>
+          <span class="badge active">ACTIVE</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="phone">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#3d7fd9"><path d="M16 13H8v-2h8v2zm0-4H8V7h8v2zm2-7H6c-1.1 0-2 .9-2 2v16l4-4h10c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span class="editable" data-field="phone" data-type="text" data-value="7087034407">
+          <span class="field-display">7087034407</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Overview Section -->
+    <div class="overview-section">
+      <div class="overview-tag">OVERVIEW</div>
+
+      <div class="user-panel">
+        <div>
+          <div class="field-label">USER ID</div>
+          <div class="field-value">
+            <span class="editable" data-field="userid" data-type="text" data-value="21035725">
+              <span class="field-display">21035725</span>
+            </span>
+          </div>
+        </div>
+        <div>
+          <div class="field-label">USER SINCE</div>
+          <div class="field-value">
+            <span class="editable" data-field="usersince" data-type="date" data-value="2026-04-10">
+              <span class="field-display">10-04-2026</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hex-row">
+        <div class="hex">
+          <svg viewBox="0 0 100 115" preserveAspectRatio="none"><polygon points="50,2 98,29 98,86 50,113 2,86 2,29" fill="#ffffff" stroke="#eeeeee" stroke-width="1"/></svg>
+          <div class="hex-inner">
+            <div class="hex-label">CUSTOMER SEGMENT</div>
+            <div class="hex-value large">MEDIUM<br>VALUE</div>
+          </div>
+        </div>
+        <div class="hex">
+          <svg viewBox="0 0 100 115" preserveAspectRatio="none"><polygon points="50,2 98,29 98,86 50,113 2,86 2,29" fill="#ffffff" stroke="#eeeeee" stroke-width="1"/></svg>
+          <div class="hex-inner">
+            <div class="hex-label">TOTAL LIFETIME ORDERS</div>
+            <div class="hex-value">97</div>
+          </div>
+        </div>
+        <div class="hex">
+          <svg viewBox="0 0 100 115" preserveAspectRatio="none"><polygon points="50,2 98,29 98,86 50,113 2,86 2,29" fill="#ffffff" stroke="#eeeeee" stroke-width="1"/></svg>
+          <div class="hex-inner">
+            <div class="hex-label">LIFETIME AOV</div>
+            <div class="hex-value">614.51</div>
+          </div>
+        </div>
+        <div class="hex">
+          <svg viewBox="0 0 100 115" preserveAspectRatio="none"><polygon points="50,2 98,29 98,86 50,113 2,86 2,29" fill="#ffffff" stroke="#eeeeee" stroke-width="1"/></svg>
+          <div class="hex-inner">
+            <div class="hex-label">LIFETIME IGCC CLAIMS</div>
+            <div class="hex-value">8.25 %</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="saved-toast" id="savedToast">Saved</div>
+
+  <script>
+    function formatDateDisplay(isoStr) {
+      // isoStr = YYYY-MM-DD -> DD-MM-YYYY
+      const [y, m, d] = isoStr.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('savedToast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function startEdit(wrapper) {
+      if (wrapper.classList.contains('editing')) return;
+      wrapper.classList.add('editing');
+
+      const type = wrapper.dataset.type || 'text';
+      const currentValue = wrapper.dataset.value;
+      const display = wrapper.querySelector('.field-display');
+
+      display.style.display = 'none';
+
+      const input = document.createElement('input');
+      input.className = 'edit-input';
+      input.type = type === 'date' ? 'date' : 'text';
+      input.value = currentValue;
+      wrapper.appendChild(input);
+
+      const actions = document.createElement('span');
+      actions.className = 'edit-actions';
+      actions.innerHTML = `
+        <button class="edit-btn save" title="Save">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+        </button>
+        <button class="edit-btn cancel" title="Cancel">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.41 4.3 19.7 2.89 18.29 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z"/></svg>
+        </button>
+      `;
+      wrapper.appendChild(actions);
+
+      input.focus();
+      input.select();
+
+      const finishEdit = (save) => {
+        if (save) {
+          const newVal = input.value.trim();
+          if (newVal) {
+            wrapper.dataset.value = newVal;
+            display.textContent = type === 'date' ? formatDateDisplay(newVal) : newVal;
+            showToast('Saved (until page refresh)');
+          }
+        }
+        input.remove();
+        actions.remove();
+        display.style.display = '';
+        wrapper.classList.remove('editing');
+      };
+
+      actions.querySelector('.save').addEventListener('click', (e) => { e.stopPropagation(); finishEdit(true); });
+      actions.querySelector('.cancel').addEventListener('click', (e) => { e.stopPropagation(); finishEdit(false); });
+
+      input.addEventListener('click', (e) => e.stopPropagation());
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') finishEdit(true);
+        if (e.key === 'Escape') finishEdit(false);
+      });
+    }
+
+    document.querySelectorAll('.editable').forEach((wrapper) => {
+      wrapper.addEventListener('click', () => startEdit(wrapper));
+    });
+  </script>
+
+</body>
+</html>
